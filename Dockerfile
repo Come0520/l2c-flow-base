@@ -21,6 +21,7 @@ RUN dnf install -y \
       gzip \
       jq \
       openssh-clients \
+      pigz \
       procps-ng \
       shadow-utils \
       tar \
@@ -47,6 +48,7 @@ RUN dnf install -y \
 RUN node --version \
     && pnpm --version \
     && postgres --version \
+    && pigz --version \
     && jq --version \
     && sshpass -V
 
