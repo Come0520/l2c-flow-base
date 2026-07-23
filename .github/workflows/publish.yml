@@ -1,0 +1,53 @@
+name: Publish L2C Flow Base Image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - Dockerfile
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-l2c-flow-base
+  cancel-in-progress: false
+
+env:
+  IMAGE_NAME: ghcr.io/come0520/l2c-flow-base
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64
+          tags: |
+            ghcr.io/come0520/l2c-flow-base:node22.21.1-pnpm11.1.1-pg17-r1
+            ghcr.io/come0520/l2c-flow-base:latest
+            ghcr.io/come0520/l2c-flow-base:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
